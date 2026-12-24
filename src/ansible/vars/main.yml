@@ -304,6 +304,19 @@ acli:
   apt_repo_uri: "https://acli.atlassian.com/linux/deb"
   apt_repo_key_url: "https://acli.atlassian.com/gpg/public-key.asc"
 
+# Rex (terminal multiplexer). macOS: Homebrew cask, installed only when the app is
+# absent (it self-updates). Debian: Superlogical's apt repo (server + CLI). Ubuntu's
+# own `rex` package is an unrelated Perl tool; rex.yaml pins it out.
+rex:
+  brew_casks:
+    - rex-app
+  app: /Applications/Rex.app
+  apt_packages:
+    - rex
+  apt_repo_uri: "https://pkgs.superlogical.com/rex/apt"
+  apt_repo_key_url: "https://pkgs.superlogical.com/rex/keys/rex-archive-keyring.gpg"
+  apt_keyring: /usr/share/keyrings/rex-archive-keyring.gpg
+
 # Headless browser testing (Playwright / Selenium, Chrome-based) on Linux servers.
 # Linux ONLY by design: browsers on macOS are deliberately not managed here,
 # so there is no Darwin branch.
@@ -365,6 +378,7 @@ auto_updates:
     - "site=cli.github.com"             # GitHub CLI
     - "site=acli.atlassian.com"         # Atlassian CLI
     - "site=packages.opentofu.org"      # OpenTofu
+    - "site=pkgs.superlogical.com"      # Rex
     - "site=pkgs.tailscale.com"         # Tailscale (opt-in)
   config_file: /etc/apt/apt.conf.d/52dev-env-auto-updates
 

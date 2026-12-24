@@ -1,0 +1,118 @@
+---
+# Rex (terminal multiplexer, https://www.superlogical.com/rex).
+#   macOS  -> `rex-app` Homebrew cask (GUI app, bundles the server + `rex` CLI)
+#   Debian -> Superlogical's apt repo (deb822 .sources), `rex` package: server +
+#             CLI only (no Linux GUI yet), so it is installed when headless too.
+# No server is enabled: any `rex` command starts a personal one on demand. To
+# keep one running from boot, run `rex server install` as your user.
+
+# ---------- macOS ----------
+# Rex self-updates, so an existing copy may not match the cask's version (which
+# makes Homebrew refuse to adopt it): only install when the app isn't there yet.
+- name: "Check for an existing Rex app (macOS)"
+  ansible.builtin.stat:
+    path: "{{ rex.app }}"
+  register: rex_app
+  when: ansible_facts.os_family == "Darwin"
+  tags:
+    - initial-setup
+    - rex
+
+- name: "Install Rex (macOS)"
+  community.general.homebrew_cask:
+    name: "{{ rex.brew_casks }}"
+    state: present
+  when:
+    - ansible_facts.os_family == "Darwin"
+    - not (headless | bool)
+    - not rex_app.stat.exists
+  tags:
+    - initial-setup
+    - rex
+  register: rex_cask
+  retries: 3
+  delay: 30
+  until: rex_cask is succeeded
+
+# ---------- Debian / WSL ----------
+- name: "Ensure python3-debian is present for deb822_repository (Debian)"
+  become: true
+  ansible.builtin.apt:
+    name: python3-debian
+    state: present
+  when: ansible_facts.os_family == "Debian"
+  tags:
+    - initial-setup
+    - rex
+
+# Same path as upstream's installer. force: false because Rex's
+# rex-archive-keyring package takes this file over to rotate keys.
+- name: "Download the Rex apt signing key (Debian)"
+  become: true
+  ansible.builtin.get_url:
+    url: "{{ rex.apt_repo_key_url }}"
+    dest: "{{ rex.apt_keyring }}"
+    mode: '0644'
+    force: false
+  when: ansible_facts.os_family == "Debian"
+  tags:
+    - initial-setup
+    - rex
+  register: rex_key
+  retries: 3
+  delay: 30
+  until: rex_key is succeeded
+
+# Ubuntu's archive has an unrelated `rex` ((R)?ex, a Perl tool) with a higher
+# version number. Pin Rex's repo above it and block every other `rex`, or apt
+# and unattended-upgrades would install the wrong one. Same content as upstream's
+# installer; must be in place before the install.
+- name: "Pin the rex package to the Rex apt repository (Debian)"
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/rex
+    content: |
+      Package: rex
+      Pin: origin {{ rex.apt_repo_uri | urlsplit('hostname') }}
+      Pin-Priority: 1001
+
+      Package: rex
+      Pin: release *
+      Pin-Priority: -1
+    owner: root
+    group: root
+    mode: '0644'
+  when: ansible_facts.os_family == "Debian"
+  tags:
+    - initial-setup
+    - rex
+
+- name: "Add Rex apt repository (Debian)"
+  become: true
+  ansible.builtin.deb822_repository:
+    name: rex
+    types: deb
+    uris: "{{ rex.apt_repo_uri }}"
+    suites: stable
+    components: main
+    architectures: "{{ deb_arch }}"
+    signed_by: "{{ rex.apt_keyring }}"
+  when: ansible_facts.os_family == "Debian"
+  tags:
+    - initial-setup
+    - rex
+
+- name: "Install Rex (Debian)"
+  become: true
+  ansible.builtin.apt:
+    name: "{{ rex.apt_packages }}"
+    state: present
+    update_cache: true
+  when: ansible_facts.os_family == "Debian"
+  tags:
+    - initial-setup
+    - rex
+  register: rex_apt
+  retries: 3
+  delay: 30
+  until: rex_apt is succeeded

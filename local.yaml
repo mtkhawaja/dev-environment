@@ -60,6 +60,8 @@
     - name: GUI apps
       ansible.builtin.import_tasks: src/ansible/tasks/apps.yaml
       when: not (headless | bool)
+    - name: Rex
+      ansible.builtin.import_tasks: src/ansible/tasks/rex.yaml
     - name: Claude Code
       ansible.builtin.import_tasks: src/ansible/tasks/claude-code.yaml
     - name: Tailscale (opt-in, -e tailscale=true)

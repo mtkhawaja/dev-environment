@@ -141,6 +141,14 @@ upgrade (self-updating tools such as JetBrains Toolbox, SonarQube CLI and Claude
 | **VLC** | Media player | Plays nearly any audio/video format. Homebrew cask on macOS; apt on Debian. |
 | **bloom**, **AeroSpace** | macOS utilities | File manager and tiling window manager (macOS only). |
 
+## Rex
+
+*(`rex.yaml`)*
+
+| Tool | What it is | Why it's useful |
+|------|------------|-----------------|
+| **Rex** (`rex`) | Terminal multiplexer | Persistent sessions reachable from any device, scriptable from the CLI. Homebrew cask on macOS (app + CLI; skipped if already installed or headless); Superlogical's apt repo on Debian (server + CLI only, headless too), pinned over Ubuntu's unrelated `rex` package. No server is enabled; run `rex server install` to keep one running from boot. |
+
 ## Developer platform CLIs
 
 *(`github-cli.yaml`, `sonarqube-cli.yaml`, `acli.yaml`)*
@@ -174,7 +182,7 @@ Ubuntu's AppArmor profile for `/opt/google/chrome/chrome` lets the sandbox work 
 
 | Tool | What it is | Why it's useful |
 |------|------------|-----------------|
-| **unattended-upgrades** | Automatic apt updates | Daily: Ubuntu security + regular updates, plus the third-party repos this playbook adds (Chrome, GitHub CLI, Atlassian CLI, OpenTofu, Tailscale, Ansible PPA). Reboots automatically only when an update requires it, at 04:00 local time (`auto_updates.reboot_time`), even with users logged in. Unused kernels and dependencies are cleaned up. |
+| **unattended-upgrades** | Automatic apt updates | Daily: Ubuntu security + regular updates, plus the third-party repos this playbook adds (Chrome, GitHub CLI, Atlassian CLI, OpenTofu, Rex, Tailscale, Ansible PPA). Reboots automatically only when an update requires it, at 04:00 local time (`auto_updates.reboot_time`), even with users logged in. Unused kernels and dependencies are cleaned up. |
 
 ## Lid close on headless laptops (Linux only)
 
