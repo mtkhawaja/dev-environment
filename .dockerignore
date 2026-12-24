@@ -7,3 +7,7 @@
 .git
 .claude
 .ansible
+# Docs and CI config: editing them must not invalidate the playbook layer.
+.github
+docs
+*.md

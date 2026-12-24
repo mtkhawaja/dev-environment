@@ -7,6 +7,11 @@ on:
     branches: [main]
   workflow_dispatch:  # Allow manual triggering
 
+# A newer push to the same ref supersedes a run still in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,5 +29,5 @@ jobs:
           context: .
           push: false
           tags: mtkhawaja/dev-env:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # No layer cache: exporting this multi-GB image took ~14 min (the build
+          # itself takes ~6), and a cached playbook layer would test nothing.
