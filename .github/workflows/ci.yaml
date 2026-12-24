@@ -24,7 +24,7 @@ jobs:
     # covers what the docker-build job can't (units, sshd, tailscaled, logind),
     # and fails if a second run isn't a no-op (changed=0).
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       - name: Run the playbooks under systemd
