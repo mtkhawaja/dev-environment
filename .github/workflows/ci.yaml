@@ -36,6 +36,11 @@ jobs:
         run: ./.github/scripts/systemd-test.sh
 
   macos:
+    # Best effort, never blocks the build: GitHub has had no free macOS arm64
+    # runners (since 2026-12-24 every job was dropped after 15 min in the queue).
+    # macOS is validated by hand on a real Mac, so check this job's own result:
+    # a real playbook failure here doesn't turn the run red either.
+    continue-on-error: true
     runs-on: macos-latest      # Apple Silicon (arm64) — the target arch
     timeout-minutes: 45
     steps:

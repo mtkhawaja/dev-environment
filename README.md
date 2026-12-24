@@ -8,7 +8,7 @@ See **[docs/CATALOG.md](./docs/CATALOG.md)** for the full list of tools that get
 
 | Environment | Status |
 |-------------|--------|
-| macOS (Apple Silicon) | Supported — everything installs via Homebrew; verified by the `macos` CI job |
+| macOS (Apple Silicon) | Supported — everything installs via Homebrew; validated by hand on a real Mac (the `macos` CI job is best effort: GitHub rarely has a free runner) |
 | Ubuntu 26.04 LTS (Resolute) with a desktop | Supported, x86_64 and arm64 |
 | Ubuntu 26.04 LTS server / headless | Supported, x86_64 and arm64 — `HEADLESS=true` |
 | WSL (Ubuntu 26.04) | Supported — desktop flavor with WSLg, otherwise headless |
