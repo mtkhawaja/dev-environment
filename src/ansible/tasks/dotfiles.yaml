@@ -8,6 +8,8 @@
   tags:
     - initial-setup
     - dotfiles
+  retries: 3
+  delay: 30
 
 - name: "Install GNU Stow (macOS)"
   community.general.homebrew:
@@ -17,6 +19,8 @@
   tags:
     - initial-setup
     - dotfiles
+  retries: 3
+  delay: 30
 
 - name: "Check if .dotfiles directory exists"
   ansible.builtin.stat:
@@ -25,15 +29,20 @@
   tags:
     - dotfiles
 
+# The clone below discards local changes, so a failed backup must stop the run.
 - name: "Archive local dotfiles if uncommitted changes exist"
   ansible.builtin.shell: |
-    cd "$HOME/.dotfiles" && \
-    git diff --quiet || \
-    tar czf "$HOME/dotfiles-backup-$(date +%Y%m%d-%H%M%S).tar.gz" .
+    set -euo pipefail
+    changes="$(git status --porcelain --untracked-files=no)"
+    if [ -n "$changes" ]; then
+      tar czf "$HOME/dotfiles-backup-$(date +%Y%m%d-%H%M%S).tar.gz" .
+      echo "DOTFILES_BACKED_UP"
+    fi
   args:
+    chdir: "{{ ansible_facts.env.HOME }}/.dotfiles"
     executable: /bin/bash
-  changed_when: false
-  failed_when: false
+  register: dotfiles_backup
+  changed_when: "'DOTFILES_BACKED_UP' in dotfiles_backup.stdout"
   when: dotfiles_dir.stat.exists
   tags:
     - dotfiles
@@ -49,10 +58,8 @@
     force: true
   tags:
     - dotfiles
-  register: dotfiles_clone
   retries: 3
   delay: 30
-  until: dotfiles_clone is succeeded
 
 # The dotfiles' setup.sh always restows, so its exit status can't say whether
 # anything changed. Record where every path the dotfiles packages manage points
