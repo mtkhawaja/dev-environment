@@ -10,7 +10,10 @@
     state: present
   when: ansible_facts.os_family == "Darwin"
   tags:
+    - initial-setup
     - modern-cli
+  retries: 3
+  delay: 30
 
 # ---------- Debian / WSL ----------
 - name: "Install modern CLI tools (Debian)"
@@ -19,9 +22,13 @@
     name: "{{ modern_cli.apt_packages }}"
     state: present
     update_cache: true
+    cache_valid_time: 3600
   when: ansible_facts.os_family == "Debian"
   tags:
+    - initial-setup
     - modern-cli
+  retries: 3
+  delay: 30
 
 # Release binaries from before the apt migration would shadow the apt ones
 # (~/.local/bin is first on PATH).

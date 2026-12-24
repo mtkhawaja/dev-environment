@@ -13,6 +13,8 @@
   tags:
     - initial-setup
     - apps
+  retries: 3
+  delay: 30
 
 # Homebrew only loads third-party tap casks that were explicitly trusted.
 - name: "List trusted Homebrew entries (macOS)"
@@ -51,6 +53,8 @@
   tags:
     - initial-setup
     - apps
+  retries: 3
+  delay: 30
 
 - name: "Install GUI apps via apt (Debian)"
   become: true
@@ -58,10 +62,13 @@
     name: "{{ apps.apt_packages }}"
     state: present
     update_cache: true
+    cache_valid_time: 3600
   when: ansible_facts.os_family == "Debian"
   tags:
     - initial-setup
     - apps
+  retries: 3
+  delay: 30
 
 # JetBrains Toolbox (macOS): Homebrew adopting an existing copy may need
 # `sudo chmod`, which an unattended run can't do, and Toolbox self-updates, so
@@ -85,17 +92,8 @@
     - initial-setup
     - apps
     - jetbrains-toolbox
-
-- name: "Ensure ~/.local/bin exists (Debian)"
-  ansible.builtin.file:
-    path: "{{ ansible_facts.env.HOME }}/.local/bin"
-    state: directory
-    mode: '0755'
-  when: ansible_facts.os_family == "Debian"
-  tags:
-    - initial-setup
-    - apps
-    - jetbrains-toolbox
+  retries: 3
+  delay: 30
 
 # JetBrains Toolbox (Debian): unpack the latest tarball once and link the
 # launcher onto PATH; Toolbox self-installs and self-updates after first launch.
@@ -122,10 +120,8 @@
     - initial-setup
     - apps
     - jetbrains-toolbox
-  register: toolbox_unarchive
   retries: 3
   delay: 30
-  until: toolbox_unarchive is succeeded
 
 - name: "Link JetBrains Toolbox onto PATH (Debian)"
   ansible.builtin.file:

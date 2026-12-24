@@ -29,22 +29,10 @@
   tags:
     - initial-setup
     - rex
-  register: rex_cask
   retries: 3
   delay: 30
-  until: rex_cask is succeeded
 
 # ---------- Debian / WSL ----------
-- name: "Ensure python3-debian is present for deb822_repository (Debian)"
-  become: true
-  ansible.builtin.apt:
-    name: python3-debian
-    state: present
-  when: ansible_facts.os_family == "Debian"
-  tags:
-    - initial-setup
-    - rex
-
 # Same path as upstream's installer. force: false because Rex's
 # rex-archive-keyring package takes this file over to rotate keys.
 - name: "Download the Rex apt signing key (Debian)"
@@ -58,10 +46,8 @@
   tags:
     - initial-setup
     - rex
-  register: rex_key
   retries: 3
   delay: 30
-  until: rex_key is succeeded
 
 # Ubuntu's archive has an unrelated `rex` ((R)?ex, a Perl tool) with a higher
 # version number. Pin Rex's repo above it and block every other `rex`, or apt
@@ -101,6 +87,8 @@
   tags:
     - initial-setup
     - rex
+  retries: 3
+  delay: 30
 
 - name: "Install Rex (Debian)"
   become: true
@@ -112,7 +100,5 @@
   tags:
     - initial-setup
     - rex
-  register: rex_apt
   retries: 3
   delay: 30
-  until: rex_apt is succeeded

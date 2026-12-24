@@ -8,6 +8,25 @@
   tags:
     - initial-setup
     - packages
+  retries: 3
+  delay: 30
+
+# Needed by several areas, so always run: any `--tags <area>` run then works on a
+# fresh machine. Skipped (no sudo needed) once everything is there.
+- name: "Install packages other tasks depend on (Debian)"
+  become: true
+  ansible.builtin.apt:
+    name: "{{ prerequisites.apt_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  when:
+    - ansible_facts.os_family == "Debian"
+    - prerequisites.paths | reject('exists') | list | length > 0
+  tags:
+    - always
+  retries: 3
+  delay: 30
 
 - name: "Install system packages"
   become: true
@@ -25,6 +44,8 @@
   tags:
     - initial-setup
     - packages
+  retries: 3
+  delay: 30
 
 - name: "Install core packages (macOS)"
   community.general.homebrew:
@@ -34,6 +55,8 @@
   tags:
     - initial-setup
     - packages
+  retries: 3
+  delay: 30
 
 - name: "Install powerline/nerd fonts (macOS)"
   community.general.homebrew_cask:
@@ -43,3 +66,5 @@
   tags:
     - initial-setup
     - packages
+  retries: 3
+  delay: 30

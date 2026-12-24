@@ -38,6 +38,8 @@
   tags:
     - initial-setup
     - bitwarden
+  retries: 3
+  delay: 30
 
 # Installing snapd enables but doesn't always start its socket, and snaps can't
 # be installed until snapd has finished seeding.
@@ -74,6 +76,8 @@
   tags:
     - initial-setup
     - bitwarden
+  retries: 3
+  delay: 30
 
 - name: "Explain why the Bitwarden snap was skipped (container)"
   ansible.builtin.debug:

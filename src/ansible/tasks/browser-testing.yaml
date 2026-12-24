@@ -3,16 +3,6 @@
 #   Debian -> Google Chrome stable (Google's apt repo) + fonts + xvfb
 #   macOS  -> intentionally not managed (see browser_testing in vars/main.yml)
 
-- name: "Ensure python3-debian is present for deb822_repository (Debian)"
-  become: true
-  ansible.builtin.apt:
-    name: python3-debian
-    state: present
-  when: ansible_facts.os_family == "Debian"
-  tags:
-    - initial-setup
-    - browser-testing
-
 # The Chrome package manages /etc/apt/sources.list.d/google-chrome.sources itself
 # (rewritten with Google's own keyring on every install/upgrade). So the
 # playbook only bootstraps the repo when that file is absent, then leaves it to
@@ -39,10 +29,8 @@
   tags:
     - initial-setup
     - browser-testing
-  register: chrome_repo
   retries: 3
   delay: 30
-  until: chrome_repo is succeeded
 
 - name: "Install Chrome, fonts, and xvfb (Debian)"
   become: true
@@ -54,6 +42,8 @@
   tags:
     - initial-setup
     - browser-testing
+  retries: 3
+  delay: 30
 
 # After install Chrome's own source points at its own keyring, leaving the
 # bootstrap key unused; remove it only once nothing references it.

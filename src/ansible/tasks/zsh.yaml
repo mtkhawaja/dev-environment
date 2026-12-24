@@ -9,6 +9,7 @@
   tags:
     - initial-setup
     - zsh
+    - install-zsh
 
 - name: "Install zsh (Debian)"
   become: true
@@ -17,7 +18,11 @@
     state: present
   when: is_zsh_installed.rc != 0 and ansible_facts.os_family == "Debian"
   tags:
+    - initial-setup
+    - zsh
     - install-zsh
+  retries: 3
+  delay: 30
 
 - name: "Install zsh (macOS)"
   community.general.homebrew:
@@ -25,7 +30,11 @@
     state: present
   when: ansible_facts.os_family == "Darwin"
   tags:
+    - initial-setup
+    - zsh
     - install-zsh
+  retries: 3
+  delay: 30
 
 # Installed once (oh-my-zsh updates itself); a broken install, i.e. a ~/.oh-my-zsh
 # without oh-my-zsh.sh, is cleared and reinstalled via installer_reset_paths.
@@ -42,6 +51,8 @@
     installer_reset_paths:
       - "{{ ansible_facts.env.HOME }}/.oh-my-zsh"
   tags:
+    - initial-setup
+    - zsh
     - oh-my-zsh-setup
 
 - name: "Download zsh-autosuggestions plugin"
@@ -52,11 +63,11 @@
     clone: true
     update: true
   tags:
+    - initial-setup
+    - zsh
     - oh-my-zsh-setup
-  register: zsh_autosuggestions_clone
   retries: 3
   delay: 30
-  until: zsh_autosuggestions_clone is succeeded
 
 - name: "Download zsh-syntax-highlighting plugin"
   ansible.builtin.git:
@@ -66,8 +77,8 @@
     clone: true
     update: true
   tags:
+    - initial-setup
+    - zsh
     - oh-my-zsh-setup
-  register: zsh_syntax_highlighting_clone
   retries: 3
   delay: 30
-  until: zsh_syntax_highlighting_clone is succeeded

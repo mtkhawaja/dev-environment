@@ -7,8 +7,11 @@
   loop:
     - { path: ".ssh", mode: "0700" }
     - { path: "source-code" }
+    - { path: ".local/bin" }
     - { path: ".local/bin/tools" }
+  # Always: most areas install into ~/.local/bin.
   tags:
+    - always
     - initial-setup
     - directories
 

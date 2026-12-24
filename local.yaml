@@ -2,6 +2,8 @@
 - name: Provision the development environment
   hosts: localhost
   connection: local
+  # Only the facts the tasks use (the minimal set is always included).
+  gather_subset: ["!all", virtual]
   vars_files:
     - src/ansible/vars/main.yml
   pre_tasks:

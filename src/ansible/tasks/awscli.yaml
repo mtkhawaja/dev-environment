@@ -11,6 +11,8 @@
   tags:
     - initial-setup
     - awscli
+  retries: 3
+  delay: 30
 
 - name: "Install AWS CLI (Debian)"
   become: true
@@ -21,6 +23,8 @@
   tags:
     - initial-setup
     - awscli
+  retries: 3
+  delay: 30
 
 # AWS's official installer (used before apt shipped v2) puts aws in
 # /usr/local/bin, which shadows /usr/bin/aws.

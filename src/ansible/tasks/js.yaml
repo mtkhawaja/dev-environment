@@ -24,7 +24,6 @@
     - js
   retries: 3
   delay: 30
-  until: nvm_latest is succeeded
 
 # PROFILE=/dev/null stops the nvm installer from editing rc files —
 # the NVM_DIR sourcing lines live in the dotfiles repo (.zshenv).
@@ -54,7 +53,6 @@
   changed_when: "'is already installed' not in (node_default.stdout + node_default.stderr)"
   retries: 3
   delay: 30
-  until: node_default is succeeded
   tags:
     - initial-setup
     - js

@@ -11,3 +11,7 @@
     installer_shell: "{{ sdkman_shell }}"
     installer_reset_paths:
       - "{{ ansible_facts.env.HOME }}/.sdkman"
+  tags:
+    - initial-setup
+    - sdkman
+    - java

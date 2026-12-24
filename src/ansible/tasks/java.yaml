@@ -18,8 +18,8 @@
   changed_when: "'is already installed' not in java_default.stdout"
   retries: 3
   delay: 30
-  until: java_default is succeeded
   tags:
+    - initial-setup
     - java
     - sdkman
 
@@ -34,8 +34,11 @@
   register: tool_install_result
   changed_when: "'is already installed' not in tool_install_result.stdout"
   tags:
+    - initial-setup
     - java
     - sdkman
+  retries: 3
+  delay: 30
 
 # jdtls (Eclipse JDT Language Server, Java LSP).
 - name: "Install jdtls (macOS)"
@@ -44,8 +47,11 @@
     state: present
   when: ansible_facts.os_family == "Darwin"
   tags:
+    - initial-setup
     - java
     - jdtls
+  retries: 3
+  delay: 30
 
 # Debian: no apt package. Extract the latest arch-independent Eclipse milestone
 # into ~/.local/share/jdtls and symlink its bin/jdtls launcher onto PATH. The
@@ -56,12 +62,14 @@
   register: jdtls_bin
   when: ansible_facts.os_family == "Debian"
   tags:
+    - initial-setup
     - java
     - jdtls
 
 - name: "Install the latest jdtls milestone (Debian)"
   when: ansible_facts.os_family == "Debian" and not jdtls_bin.stat.exists
   tags:
+    - initial-setup
     - java
     - jdtls
   block:
@@ -72,7 +80,6 @@
       register: jdtls_index
       retries: 3
       delay: 30
-      until: jdtls_index is succeeded
 
     - name: "Resolve the newest jdtls milestone (Debian)"
       ansible.builtin.set_fact:
@@ -87,7 +94,6 @@
       register: jdtls_latest_txt
       retries: 3
       delay: 30
-      until: jdtls_latest_txt is succeeded
 
     - name: "Create jdtls install directory (Debian)"
       ansible.builtin.file:
@@ -101,20 +107,8 @@
         dest: "{{ ansible_facts.env.HOME }}/.local/share/jdtls"
         remote_src: true
         creates: "{{ ansible_facts.env.HOME }}/.local/share/jdtls/bin/jdtls"
-      register: jdtls_unarchive
       retries: 3
       delay: 30
-      until: jdtls_unarchive is succeeded
-
-- name: "Ensure ~/.local/bin exists (Debian)"
-  ansible.builtin.file:
-    path: "{{ ansible_facts.env.HOME }}/.local/bin"
-    state: directory
-    mode: '0755'
-  when: ansible_facts.os_family == "Debian"
-  tags:
-    - java
-    - jdtls
 
 - name: "Symlink jdtls launcher onto PATH (Debian)"
   ansible.builtin.file:
@@ -123,5 +117,6 @@
     state: link
   when: ansible_facts.os_family == "Debian"
   tags:
+    - initial-setup
     - java
     - jdtls

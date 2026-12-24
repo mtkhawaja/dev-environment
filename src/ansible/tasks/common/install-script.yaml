@@ -36,10 +36,8 @@
         url: "{{ installer_url }}"
         dest: "{{ installer_dir.path }}/install.sh"
         mode: '0700'
-      register: installer_download
       retries: 3
       delay: 30
-      until: installer_download is succeeded
 
     # Guard the rm -rf below: every reset path must be strictly inside $HOME.
     - name: "Check the reset paths are inside the home directory: {{ installer_name }}"
@@ -63,10 +61,8 @@
       args:
         executable: /bin/bash
       environment: "{{ installer_env | default({}) }}"
-      register: installer_run
       retries: 3
       delay: 30
-      until: installer_run is succeeded
       changed_when: true
 
   always:

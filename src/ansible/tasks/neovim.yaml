@@ -11,6 +11,8 @@
   tags:
     - initial-setup
     - nvim
+  retries: 3
+  delay: 30
 
 - name: "Install Neovim (Debian)"
   become: true
@@ -21,6 +23,8 @@
   tags:
     - initial-setup
     - nvim
+  retries: 3
+  delay: 30
 
 # Neovim used to be built from source into /usr/local, which would shadow the
 # apt package on PATH.
@@ -40,26 +44,6 @@
     - cleanup
     - nvim
 
-- name: "Ensure ~/.local/bin exists (Debian)"
-  ansible.builtin.file:
-    path: "{{ ansible_facts.env.HOME }}/.local/bin"
-    state: directory
-    mode: '0755'
-  when: ansible_facts.os_family == "Debian"
-  tags:
-    - initial-setup
-    - nvim
-
-- name: "Ensure unzip is available for .zip release archives (Debian)"
-  become: true
-  ansible.builtin.apt:
-    name: unzip
-    state: present
-  when: ansible_facts.os_family == "Debian"
-  tags:
-    - initial-setup
-    - nvim
-
 - name: "Install Neovim tooling release binaries: tree-sitter, stylua (Debian)"
   ansible.builtin.unarchive:
     src: "{{ item.url }}"
@@ -72,10 +56,8 @@
   tags:
     - initial-setup
     - nvim
-  register: nvim_release_binaries
   retries: 3
   delay: 30
-  until: nvim_release_binaries is succeeded
 
 - name: "Ensure Neovim tooling binaries are executable (Debian)"
   ansible.builtin.file:

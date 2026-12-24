@@ -2,25 +2,6 @@
 # tflint (Terraform linter). No Homebrew/apt package, so both OSes install the
 # latest upstream release zip (arm64 or amd64) into ~/.local/bin.
 
-- name: "Ensure unzip is available (Debian)"
-  become: true
-  ansible.builtin.apt:
-    name: unzip
-    state: present
-  when: ansible_facts.os_family == "Debian"
-  tags:
-    - initial-setup
-    - tflint
-
-- name: "Ensure ~/.local/bin exists"
-  ansible.builtin.file:
-    path: "{{ ansible_facts.env.HOME }}/.local/bin"
-    state: directory
-    mode: '0755'
-  tags:
-    - initial-setup
-    - tflint
-
 - name: "Install tflint from release zip"
   ansible.builtin.unarchive:
     src: "{{ tflint.url }}"
@@ -31,10 +12,8 @@
   tags:
     - initial-setup
     - tflint
-  register: tflint_unarchive
   retries: 3
   delay: 30
-  until: tflint_unarchive is succeeded
 
 - name: "Ensure tflint binary is executable"
   ansible.builtin.file:

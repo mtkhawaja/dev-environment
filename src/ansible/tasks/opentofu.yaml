@@ -12,6 +12,8 @@
   tags:
     - initial-setup
     - opentofu
+  retries: 3
+  delay: 30
 
 # ---------- Debian / WSL ----------
 # Older runs wrote a one-line .list with its own keyrings; apt rejects two
@@ -31,16 +33,6 @@
     - cleanup
     - opentofu
 
-- name: "Ensure python3-debian is present for deb822_repository (Debian)"
-  become: true
-  ansible.builtin.apt:
-    name: python3-debian
-    state: present
-  when: ansible_facts.os_family == "Debian"
-  tags:
-    - initial-setup
-    - opentofu
-
 - name: "Add OpenTofu apt repository (Debian)"
   become: true
   ansible.builtin.deb822_repository:
@@ -54,10 +46,8 @@
   tags:
     - initial-setup
     - opentofu
-  register: opentofu_repo
   retries: 3
   delay: 30
-  until: opentofu_repo is succeeded
 
 - name: "Install OpenTofu (Debian)"
   become: true
@@ -69,3 +59,5 @@
   tags:
     - initial-setup
     - opentofu
+  retries: 3
+  delay: 30

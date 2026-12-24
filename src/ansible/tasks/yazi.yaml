@@ -9,10 +9,14 @@
     name: "{{ yazi.apt_packages }}"
     state: present
     update_cache: true
+    cache_valid_time: 3600
   when: ansible_facts.os_family == "Debian"
   tags:
+    - initial-setup
     - yazi
     - cli-tools
+  retries: 3
+  delay: 30
 
 - name: "Ensure fd is symlinked as fd (Debian)"
   become: true
@@ -23,6 +27,7 @@
     force: true
   when: ansible_facts.os_family == "Debian"
   tags:
+    - initial-setup
     - yazi
 
 - name: "Install Yazi from upstream .deb (Debian)"
@@ -32,11 +37,10 @@
     state: present
   when: ansible_facts.os_family == "Debian"
   tags:
+    - initial-setup
     - yazi
-  register: yazi_deb
   retries: 3
   delay: 30
-  until: yazi_deb is succeeded
 
 # The pre-.deb install unzipped yazi/ya into ~/.local/bin, which shadows /usr/bin.
 - name: "Remove legacy Yazi release binaries (Debian)"
@@ -56,4 +60,7 @@
     state: present
   when: ansible_facts.os_family == "Darwin"
   tags:
+    - initial-setup
     - yazi
+  retries: 3
+  delay: 30

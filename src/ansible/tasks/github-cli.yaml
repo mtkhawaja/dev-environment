@@ -11,16 +11,8 @@
   tags:
     - initial-setup
     - gh
-
-- name: "Ensure python3-debian is present for deb822_repository (Debian)"
-  become: true
-  ansible.builtin.apt:
-    name: python3-debian
-    state: present
-  when: ansible_facts.os_family == "Debian"
-  tags:
-    - initial-setup
-    - gh
+  retries: 3
+  delay: 30
 
 - name: "Add GitHub CLI apt repository (Debian)"
   become: true
@@ -35,10 +27,8 @@
   tags:
     - initial-setup
     - gh
-  register: gh_repo
   retries: 3
   delay: 30
-  until: gh_repo is succeeded
 
 - name: "Install GitHub CLI (Debian)"
   become: true
@@ -50,3 +40,5 @@
   tags:
     - initial-setup
     - gh
+  retries: 3
+  delay: 30

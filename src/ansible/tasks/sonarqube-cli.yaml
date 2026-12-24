@@ -11,16 +11,8 @@
   tags:
     - initial-setup
     - sonarqube-cli
-
-- name: "Ensure ~/.local/bin exists (Debian)"
-  ansible.builtin.file:
-    path: "{{ ansible_facts.env.HOME }}/.local/bin"
-    state: directory
-    mode: '0755'
-  when: ansible_facts.os_family == "Debian"
-  tags:
-    - initial-setup
-    - sonarqube-cli
+  retries: 3
+  delay: 30
 
 # Installed once at the latest stable version; `sonar` can self-update after that.
 - name: "Check for an existing SonarQube CLI (Debian)"
@@ -45,7 +37,6 @@
       register: sonar_stable
       retries: 3
       delay: 30
-      until: sonar_stable is succeeded
 
     - name: "Download the SonarQube CLI binary (Debian)"
       ansible.builtin.get_url:
@@ -54,7 +45,5 @@
         mode: '0755'
       vars:
         sonar_version: "{{ sonar_stable.content | trim }}"
-      register: sonar_download
       retries: 3
       delay: 30
-      until: sonar_download is succeeded

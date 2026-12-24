@@ -18,6 +18,10 @@
 ansible_become_exe: >-
   {{ '/usr/bin/sudo.ws' if (ansible_version.full is version('2.22.0', '<') and '/usr/bin/sudo.ws' is file) else 'sudo' }}
 
+# Send modules to Python over stdin instead of via temp files: about a third less
+# overhead per task. Safe here: Ubuntu's sudo doesn't set requiretty.
+ansible_pipelining: true
+
 # Server installs without a desktop: `-e headless=true` (or HEADLESS=true for
 # setup.sh) skips GUI apps and desktop-only packages. Always test it with
 # `headless | bool` — extra vars arrive as strings, so "false" is truthy.
@@ -50,6 +54,18 @@ modern_cli:
     - sd
 
 # ---------- SP2/SP3 cross-platform package data ----------
+
+# Debian packages that tasks in several areas rely on (pre_tasks.yaml), and the
+# files that show they are installed. Controller == target here.
+prerequisites:
+  apt_packages:
+    - python3-debian   # deb822_repository
+    - unzip            # release zips; the Bun and SDKMAN installers
+    - zip              # SDKMAN installer
+  paths:
+    - /usr/lib/python3/dist-packages/debian
+    - /usr/bin/unzip
+    - /usr/bin/zip
 
 core:
   # macOS: gnupg for key handling + pinentry-mac for the native GPG passphrase

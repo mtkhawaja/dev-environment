@@ -13,3 +13,5 @@
   tags:
     - initial-setup
     - ssh
+  retries: 3
+  delay: 30

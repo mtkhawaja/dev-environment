@@ -9,7 +9,10 @@
     state: present
   when: ansible_facts.os_family == "Darwin"
   tags:
+    - initial-setup
     - go
+  retries: 3
+  delay: 30
 
 - name: "Look up the latest Go release (Debian)"
   ansible.builtin.uri:
@@ -18,10 +21,10 @@
   register: go_latest
   when: ansible_facts.os_family == "Debian"
   tags:
+    - initial-setup
     - go
   retries: 3
   delay: 30
-  until: go_latest is succeeded
 
 - name: "Check the installed Go version (Debian)"
   ansible.builtin.command: /usr/local/go/bin/go env GOVERSION
@@ -30,6 +33,7 @@
   failed_when: false
   when: ansible_facts.os_family == "Debian"
   tags:
+    - initial-setup
     - go
 
 - name: "Resolve the latest Go version (Debian)"
@@ -37,6 +41,7 @@
     go_version: "{{ go_latest.content.splitlines() | first }}"
   when: ansible_facts.os_family == "Debian"
   tags:
+    - initial-setup
     - go
 
 - name: "Install the latest Go release (Debian)"
@@ -44,6 +49,7 @@
     - ansible_facts.os_family == "Debian"
     - go_installed.stdout | default('') != go_version
   tags:
+    - initial-setup
     - go
   block:
     # Download first so a failed fetch leaves the existing install intact.
@@ -58,10 +64,8 @@
         url: "https://go.dev/dl/{{ go_version }}.linux-{{ deb_arch }}.tar.gz"
         dest: "{{ go_download_dir.path }}/go.tar.gz"
         mode: '0644'
-      register: go_download
       retries: 3
       delay: 30
-      until: go_download is succeeded
 
     - name: "Remove the previous Go installation (Debian)"
       become: true
@@ -92,6 +96,7 @@
     - "{{ ansible_facts.env.HOME }}/go"
     - "{{ ansible_facts.env.HOME }}/go/bin"
   tags:
+    - initial-setup
     - go
 
 # GOPATH / Go PATH exports live in the dotfiles repo (.zshenv), not here.
@@ -103,4 +108,7 @@
   args:
     creates: "{{ ansible_facts.env.HOME }}/go/bin/gopls"
   tags:
+    - initial-setup
     - go
+  retries: 3
+  delay: 30
