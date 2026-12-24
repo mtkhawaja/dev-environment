@@ -36,7 +36,7 @@ jobs:
         run: ./.github/scripts/systemd-test.sh
 
   macos:
-    runs-on: macos-26          # Apple Silicon (arm64) — the target arch
+    runs-on: macos-latest      # Apple Silicon (arm64) — the target arch
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
