@@ -58,7 +58,6 @@ upgrade (self-updating tools such as JetBrains Toolbox, SonarQube CLI and Claude
 
 | Tool                           | What it is            | Why it's useful                                                                                      |
 |--------------------------------|-----------------------|------------------------------------------------------------------------------------------------------|
-| **tmux**                       | Terminal multiplexer  | Persistent sessions and split panes — keep work running after disconnect, organize multiple shells.  |
 | **fzf**                        | Fuzzy finder          | Interactive fuzzy search over files, history, and any list; powers `Ctrl-R`, file pickers, and Yazi. |
 | **jq**                         | JSON processor        | Slice, filter, and transform JSON on the command line — essential for APIs and config.               |
 | **ripgrep** (`rg`)             | Recursive grep        | Extremely fast code/text search that respects `.gitignore`; the standard backend for editor search.  |

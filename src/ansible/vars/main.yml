@@ -97,7 +97,6 @@ dotfiles:
 tools:
   # Debian apt list (moved verbatim out of tools.yaml).
   apt_packages:
-    - tmux
     - jq
     # tealdeer: Rust tldr client (ships `tldr`); the `tldr` package is gone in 26.04.
     - tealdeer
@@ -137,7 +136,6 @@ tools:
   # neofetch -> fastfetch: neofetch is discontinued upstream and was removed
   # from Homebrew (and Ubuntu 26.04); fastfetch is its maintained drop-in successor.
   brew_formulae:
-    - tmux
     - jq
     - fzf
     - wget
