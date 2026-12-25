@@ -1,0 +1,49 @@
+---
+# GitLab CLI (glab).
+#   macOS  -> Homebrew
+#   Debian -> latest upstream .deb (amd64 or arm64)
+
+- name: "Install GitLab CLI (macOS)"
+  community.general.homebrew:
+    name: "{{ gitlab_cli.brew_formulae }}"
+    state: present
+  when: ansible_facts.os_family == "Darwin"
+  tags:
+    - initial-setup
+    - glab
+  retries: 3
+  delay: 30
+
+- name: "Check for an existing GitLab CLI (Debian)"
+  ansible.builtin.stat:
+    path: /usr/bin/glab
+  register: glab_bin
+  when: ansible_facts.os_family == "Debian"
+  tags:
+    - initial-setup
+    - glab
+
+- name: "Install the latest GitLab CLI (Debian)"
+  when: ansible_facts.os_family == "Debian" and not glab_bin.stat.exists
+  tags:
+    - initial-setup
+    - glab
+  block:
+    - name: "Look up the latest GitLab CLI release (Debian)"
+      ansible.builtin.uri:
+        url: "{{ gitlab_cli.releases_url }}/permalink/latest"
+        follow_redirects: none
+        status_code: 302
+      register: glab_latest
+      retries: 3
+      delay: 30
+
+    - name: "Install GitLab CLI from upstream .deb (Debian)"
+      become: true
+      ansible.builtin.apt:
+        deb: "{{ gitlab_cli.deb_url }}"
+        state: present
+      vars:
+        glab_version: "{{ glab_latest.location | basename | regex_replace('^v', '') }}"
+      retries: 3
+      delay: 30

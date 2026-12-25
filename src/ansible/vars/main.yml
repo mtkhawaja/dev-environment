@@ -310,6 +310,16 @@ github_cli:
   apt_repo_uri: "https://cli.github.com/packages"
   apt_repo_key_url: "https://cli.github.com/packages/githubcli-archive-keyring.gpg"
 
+# GitLab CLI (glab). macOS: Homebrew. Debian: latest upstream .deb; Ubuntu's own
+# `glab` package (1.53 on Resolute) lags far behind and GitLab has no apt repo.
+# The asset name contains the version, read from GitLab's "latest" redirect at
+# install time (glab_version, gitlab-cli.yaml).
+gitlab_cli:
+  brew_formulae:
+    - glab
+  releases_url: "https://gitlab.com/gitlab-org/cli/-/releases"
+  deb_url: "{{ gitlab_cli.releases_url }}/v{{ glab_version }}/downloads/glab_{{ glab_version }}_linux_{{ deb_arch }}.deb"
+
 # SonarQube CLI (`sonar`). macOS: Homebrew cask (Apple Silicon only). Debian: no
 # apt/.deb; latest single binary from SonarSource's CDN into ~/.local/bin. (Their
 # install script would append a PATH line to the stowed ~/.zshrc, so it's not used.)
