@@ -32,6 +32,7 @@ upgrade (self-updating tools such as JetBrains Toolbox, SonarQube CLI and Claude
 | Tool         | What it is           | Why it's useful                                                                                                                                           |
 |--------------|----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **GNU Stow** | Symlink farm manager | Cleanly symlinks the [`mtkhawaja/dotfiles`](https://github.com/mtkhawaja/dotfiles) repo into `$HOME`, keeping config version-controlled and reproducible. |
+| **gitleaks** | Secret scanner       | Scans commits and pushes for secrets; the dotfiles repo's git hooks require it (8.19+). Latest release binary on Debian (apt is too old); Homebrew on macOS. |
 
 ## Editor
 

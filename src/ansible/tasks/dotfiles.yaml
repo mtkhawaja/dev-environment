@@ -11,7 +11,7 @@
   retries: 3
   delay: 30
 
-- name: "Install GNU Stow (macOS)"
+- name: "Install GNU Stow and gitleaks (macOS)"
   community.general.homebrew:
     name: "{{ dotfiles.brew_formulae }}"
     state: present
@@ -21,6 +21,48 @@
     - dotfiles
   retries: 3
   delay: 30
+
+# Only a new enough copy in ~/.local/bin counts as installed; an older one there
+# is replaced, and one elsewhere on PATH (e.g. apt's) is ignored.
+- name: "Check the installed gitleaks version (Debian)"
+  ansible.builtin.command:
+    cmd: "{{ ansible_facts.env.HOME }}/.local/bin/gitleaks version"
+  register: gitleaks_installed
+  changed_when: false
+  failed_when: false
+  when: ansible_facts.os_family == "Debian"
+  tags:
+    - initial-setup
+    - dotfiles
+
+- name: "Install the latest gitleaks (Debian)"
+  when:
+    - ansible_facts.os_family == "Debian"
+    - gitleaks_installed.stdout | default('0', true) is version(dotfiles.gitleaks_min_version, '<')
+  tags:
+    - initial-setup
+    - dotfiles
+  block:
+    - name: "Look up the latest gitleaks release (Debian)"
+      ansible.builtin.uri:
+        url: "{{ dotfiles.gitleaks_releases_url }}/latest"
+        follow_redirects: none
+        status_code: 302
+      register: gitleaks_latest
+      retries: 3
+      delay: 30
+
+    - name: "Install gitleaks from release tarball (Debian)"
+      ansible.builtin.unarchive:
+        src: "{{ dotfiles.gitleaks_url }}"
+        dest: "{{ ansible_facts.env.HOME }}/.local/bin"
+        remote_src: true
+        include:
+          - gitleaks
+      vars:
+        gitleaks_version: "{{ gitleaks_latest.location | basename | regex_replace('^v', '') }}"
+      retries: 3
+      delay: 30
 
 - name: "Check if .dotfiles directory exists"
   ansible.builtin.stat:

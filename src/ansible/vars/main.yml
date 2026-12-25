@@ -84,6 +84,15 @@ shell:
 dotfiles:
   brew_formulae:
     - stow
+    - gitleaks
+  # gitleaks (secret scanner run by the dotfiles repo's git hooks). Debian: latest
+  # release tarball, because the hooks need `gitleaks git`/`stdin` (8.19+) and
+  # Resolute's apt package is 8.16. Asset names contain the version, so it is read
+  # from GitHub's web redirect at install time (gitleaks_version, dotfiles.yaml).
+  gitleaks_min_version: "8.19.0"
+  gitleaks_releases_url: "https://github.com/gitleaks/gitleaks/releases"
+  gitleaks_asset: "gitleaks_{{ gitleaks_version }}_linux_{{ 'arm64' if deb_arch == 'arm64' else 'x64' }}.tar.gz"
+  gitleaks_url: "{{ dotfiles.gitleaks_releases_url }}/download/v{{ gitleaks_version }}/{{ dotfiles.gitleaks_asset }}"
 
 tools:
   # Debian apt list (moved verbatim out of tools.yaml).
