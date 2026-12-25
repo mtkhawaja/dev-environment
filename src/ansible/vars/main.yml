@@ -201,7 +201,11 @@ neovim:
     - neovim
     - tree-sitter-cli
     - stylua
+  # Debian/WSL: upstream's latest release, not apt: Resolute has 0.11, and the Neovim config needs 0.12+.
+  release_url: "https://github.com/neovim/neovim/releases/latest/download/nvim-linux-{{ 'arm64' if deb_arch == 'arm64' else 'x86_64' }}.tar.gz"
   apt_packages:
+    - python3-venv   # Mason installs the Python language server into a venv
+  legacy_apt_packages:
     - neovim
   # Debian/WSL: release zips (files at root, hence -j) into ~/.local/bin.
   # tree-sitter (latest) is a release binary: Resolute's apt tree-sitter-cli (0.25.9)

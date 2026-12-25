@@ -40,7 +40,7 @@ upgrade (self-updating tools such as JetBrains Toolbox, SonarQube CLI and Claude
 
 | Tool                             | What it is            | Why it's useful                                                                                 |
 |----------------------------------|-----------------------|-------------------------------------------------------------------------------------------------|
-| **Neovim** | Modern Vim fork       | Fast, extensible modal editor. apt on Debian; Homebrew on macOS. |
+| **Neovim** | Modern Vim fork       | Fast, extensible modal editor. Latest release binary on Debian (apt is too old for the config); Homebrew on macOS. |
 | **tree-sitter** *(`tree-sitter-cli`)* | Parser generator CLI | Required by nvim-treesitter's `main` branch to compile syntax parsers locally (needs ≥ 0.26.1). Latest release binary on Debian (apt is too old). |
 | **StyLua**                       | Lua formatter         | Formats the Neovim config (`.stylua.toml`); also what the config repo's CI checks. Release binary on Debian. |
 

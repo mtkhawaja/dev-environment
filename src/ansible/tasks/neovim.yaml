@@ -1,7 +1,7 @@
 ---
 # Neovim + tooling (tree-sitter CLI, stylua).
 #   macOS  -> Homebrew
-#   Debian -> apt (neovim) + tree-sitter and stylua release zips
+#   Debian -> latest release binaries (apt's Neovim is too old for the config)
 
 - name: "Install Neovim (macOS)"
   community.general.homebrew:
@@ -14,7 +14,42 @@
   retries: 3
   delay: 30
 
-- name: "Install Neovim (Debian)"
+# Not ~/.local/share/nvim: that is Neovim's own data directory.
+- name: "Create the Neovim install directory (Debian)"
+  ansible.builtin.file:
+    path: "{{ ansible_facts.env.HOME }}/.local/share/neovim"
+    state: directory
+    mode: '0755'
+  when: ansible_facts.os_family == "Debian"
+  tags:
+    - initial-setup
+    - nvim
+
+- name: "Install the latest Neovim release (Debian)"
+  ansible.builtin.unarchive:
+    src: "{{ neovim.release_url }}"
+    dest: "{{ ansible_facts.env.HOME }}/.local/share/neovim"
+    remote_src: true
+    extra_opts: ["--strip-components=1"]
+    creates: "{{ ansible_facts.env.HOME }}/.local/share/neovim/bin/nvim"
+  when: ansible_facts.os_family == "Debian"
+  tags:
+    - initial-setup
+    - nvim
+  retries: 3
+  delay: 30
+
+- name: "Symlink nvim onto PATH (Debian)"
+  ansible.builtin.file:
+    src: "{{ ansible_facts.env.HOME }}/.local/share/neovim/bin/nvim"
+    dest: "{{ ansible_facts.env.HOME }}/.local/bin/nvim"
+    state: link
+  when: ansible_facts.os_family == "Debian"
+  tags:
+    - initial-setup
+    - nvim
+
+- name: "Install Neovim's apt dependencies (Debian)"
   become: true
   ansible.builtin.apt:
     name: "{{ neovim.apt_packages }}"
@@ -26,8 +61,19 @@
   retries: 3
   delay: 30
 
-# Neovim used to be built from source into /usr/local, which would shadow the
-# apt package on PATH.
+# Neovim used to come from apt, and before that from source in /usr/local.
+# Either would shadow the release binary on PATH.
+- name: "Remove the legacy apt Neovim (Debian)"
+  become: true
+  ansible.builtin.apt:
+    name: "{{ neovim.legacy_apt_packages }}"
+    state: absent
+  when: ansible_facts.os_family == "Debian"
+  tags:
+    - initial-setup
+    - cleanup
+    - nvim
+
 - name: "Remove legacy source-built Neovim (Debian)"
   become: true
   ansible.builtin.file:
