@@ -320,6 +320,13 @@ gitlab_cli:
   releases_url: "https://gitlab.com/gitlab-org/cli/-/releases"
   deb_url: "{{ gitlab_cli.releases_url }}/v{{ glab_version }}/downloads/glab_{{ glab_version }}_linux_{{ deb_arch }}.deb"
 
+# Cloudflare CLI (`cf`). macOS: Homebrew's `cloudflare-cli` (its `cf` formula is an
+# unrelated tool). Debian: no apt/.deb; Cloudflare ships it as an npm package.
+cloudflare_cli:
+  brew_formulae:
+    - cloudflare-cli
+  npm_package: cf
+
 # SonarQube CLI (`sonar`). macOS: Homebrew cask (Apple Silicon only). Debian: no
 # apt/.deb; latest single binary from SonarSource's CDN into ~/.local/bin. (Their
 # install script would append a PATH line to the stowed ~/.zshrc, so it's not used.)

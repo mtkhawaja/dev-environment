@@ -1,0 +1,34 @@
+---
+# Cloudflare CLI (`cf`, also installed as `cloudflare`).
+#   macOS  -> Homebrew
+#   Debian -> npm global package on the default nvm Node (js.yaml)
+
+- name: "Install Cloudflare CLI (macOS)"
+  community.general.homebrew:
+    name: "{{ cloudflare_cli.brew_formulae }}"
+    state: present
+  when: ansible_facts.os_family == "Darwin"
+  tags:
+    - initial-setup
+    - cloudflare-cli
+  retries: 3
+  delay: 30
+
+# nvm keeps global packages per Node version, so this checks the default Node's
+# own bin dir: when js.yaml moves to a newer Node, `cf` is installed there too.
+- name: "Install Cloudflare CLI via npm (Debian)"
+  ansible.builtin.shell:
+    cmd: |
+      . "$HOME/.nvm/nvm.sh"
+      nvm use default >/dev/null || exit 1
+      if [ -x "$NVM_BIN/cf" ]; then echo "cf is already installed"; exit 0; fi
+      npm install --global {{ cloudflare_cli.npm_package }}
+    executable: /bin/bash
+  register: cloudflare_cli_npm
+  changed_when: "'cf is already installed' not in cloudflare_cli_npm.stdout"
+  when: ansible_facts.os_family == "Debian"
+  tags:
+    - initial-setup
+    - cloudflare-cli
+  retries: 3
+  delay: 30

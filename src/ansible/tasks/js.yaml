@@ -1,5 +1,6 @@
 ---
-# Node.js via nvm (cross-platform: macOS + Debian/WSL).
+# Node.js via nvm (cross-platform: macOS + Debian/WSL). Also tagged cloudflare-cli,
+# which needs Node on Debian.
 
 # nvm's installer is versioned, so read the latest release tag from GitHub's
 # web redirect first (not the rate-limited REST API; only when nvm isn't
@@ -11,6 +12,7 @@
   tags:
     - initial-setup
     - js
+    - cloudflare-cli
 
 - name: "Look up the latest nvm release"
   ansible.builtin.uri:
@@ -22,6 +24,7 @@
   tags:
     - initial-setup
     - js
+    - cloudflare-cli
   retries: 3
   delay: 30
 
@@ -40,6 +43,7 @@
   tags:
     - initial-setup
     - js
+    - cloudflare-cli
 
 # Default Node: the newest release of node.version (nvm resolves the major).
 - name: "Install Node and make it the default: {{ node.version }}"
@@ -56,3 +60,4 @@
   tags:
     - initial-setup
     - js
+    - cloudflare-cli

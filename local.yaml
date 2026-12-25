@@ -53,6 +53,8 @@
       ansible.builtin.import_tasks: src/ansible/tasks/github-cli.yaml
     - name: GitLab CLI
       ansible.builtin.import_tasks: src/ansible/tasks/gitlab-cli.yaml
+    - name: Cloudflare CLI
+      ansible.builtin.import_tasks: src/ansible/tasks/cloudflare-cli.yaml
     - name: SonarQube CLI
       ansible.builtin.import_tasks: src/ansible/tasks/sonarqube-cli.yaml
     - name: Atlassian CLI

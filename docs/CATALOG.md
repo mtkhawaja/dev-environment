@@ -152,12 +152,13 @@ upgrade (self-updating tools such as JetBrains Toolbox, SonarQube CLI and Claude
 
 ## Developer platform CLIs
 
-*(`github-cli.yaml`, `gitlab-cli.yaml`, `sonarqube-cli.yaml`, `acli.yaml`)*
+*(`github-cli.yaml`, `gitlab-cli.yaml`, `cloudflare-cli.yaml`, `sonarqube-cli.yaml`, `acli.yaml`)*
 
 | Tool | What it is | Why it's useful |
 |------|------------|-----------------|
 | **GitHub CLI** (`gh`) | GitHub from the terminal | PRs, issues, Actions runs, releases and API calls without the browser. Homebrew on macOS; GitHub's official apt repo on Debian (Ubuntu's package lags by years). |
 | **GitLab CLI** (`glab`) | GitLab from the terminal | Merge requests, issues, pipelines and API calls without the browser. Homebrew on macOS; latest upstream `.deb` on Debian (Ubuntu's package lags far behind). |
+| **Cloudflare CLI** (`cf`) | Cloudflare from the terminal | Manage zones, DNS and storage, and develop and deploy Workers. Homebrew (`cloudflare-cli`) on macOS; npm global package on Debian. |
 | **SonarQube CLI** (`sonar`) | SonarQube in the terminal | Code-quality and security analysis from scripts and agents. Homebrew cask on macOS (Apple Silicon only); latest binary on Debian (amd64/arm64). |
 | **Atlassian CLI** (`acli`) | Jira / Confluence CLI | Script Jira and Confluence work from the shell. Atlassian's Homebrew tap on macOS; Atlassian's apt repo on Debian. |
 
