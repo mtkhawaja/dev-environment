@@ -13,7 +13,8 @@
   delay: 30
 
 # eza now comes from Ubuntu's own archive (tools.apt_packages); drop the
-# third-party gierens repo older runs added.
+# third-party gierens repo older runs added (.sources: the same entry converted
+# by `apt modernize-sources`).
 - name: "Remove legacy eza apt repository (Debian)"
   become: true
   ansible.builtin.file:
@@ -21,6 +22,7 @@
     state: absent
   loop:
     - /etc/apt/sources.list.d/gierens.list
+    - /etc/apt/sources.list.d/gierens.sources
     - /etc/apt/keyrings/gierens.gpg
   when: ansible_facts.os_family == "Debian"
   tags:
