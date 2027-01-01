@@ -52,6 +52,9 @@ trap cleanup_become_password EXIT
 
 acquire_sudo_password() {
   local password attempt
+  # With credentials still cached from a recent run, `sudo -v` accepts any
+  # password, and a typo only surfaces later as an Ansible become failure.
+  sudo -k
   for attempt in 1 2 3; do
     read -rsp "[sudo] password for ${USER}: " password </dev/tty
     echo >/dev/tty
