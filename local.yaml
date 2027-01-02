@@ -61,6 +61,8 @@
       ansible.builtin.import_tasks: src/ansible/tasks/acli.yaml
     - name: Browser testing (Linux only)
       ansible.builtin.import_tasks: src/ansible/tasks/browser-testing.yaml
+    - name: Docker (Linux only)
+      ansible.builtin.import_tasks: src/ansible/tasks/docker.yaml
     - name: Modern CLI tools
       ansible.builtin.import_tasks: src/ansible/tasks/modern-cli.yaml
     - name: GUI apps

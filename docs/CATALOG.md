@@ -161,6 +161,23 @@ upgrade (self-updating tools such as JetBrains Toolbox, SonarQube CLI and Claude
 | **SonarQube CLI** (`sonar`) | SonarQube in the terminal | Code-quality and security analysis from scripts and agents. Homebrew cask on macOS (Apple Silicon only); latest binary on Debian (amd64/arm64). |
 | **Atlassian CLI** (`acli`) | Jira / Confluence CLI | Script Jira and Confluence work from the shell. Atlassian's Homebrew tap on macOS; Atlassian's apt repo on Debian. |
 
+## Docker (Linux only)
+
+*(`docker.yaml`)* — desktop and headless; on macOS, install Docker Desktop yourself. Skipped on WSL when Docker
+Desktop's integration already provides `docker`. Stops with instructions if Docker is installed as a snap.
+
+| Tool | What it is | Why it's useful |
+|------|------------|-----------------|
+| **Docker Engine** (`docker`) | Container runtime | Build and run containers. Docker's official apt repo (replaces Ubuntu's conflicting `docker.io` packages), started on boot, with the rotating `local` log driver unless `/etc/docker/daemon.json` already exists. |
+| **Buildx** / **Compose** (`docker buildx`, `docker compose`) | Docker CLI plugins | BuildKit and multi-platform builds; multi-container apps from one YAML file. |
+
+- Your user joins the `docker` group, so `docker` works without sudo after you log out and back in. Membership is
+  equivalent to root.
+- Published ports bypass `ufw`. Bind to `127.0.0.1` (`-p 127.0.0.1:8080:80`) for anything that shouldn't be reachable
+  from outside.
+- Automatic updates include Docker; an engine update restarts the daemon, so give containers that must come back a
+  restart policy (`--restart unless-stopped`).
+
 ## Headless browser testing (Linux only)
 
 *(`browser-testing.yaml`)* — Debian/Ubuntu only; intentionally not managed on macOS.
@@ -184,7 +201,7 @@ Ubuntu's AppArmor profile for `/opt/google/chrome/chrome` lets the sandbox work 
 
 | Tool | What it is | Why it's useful |
 |------|------------|-----------------|
-| **unattended-upgrades** | Automatic apt updates | Daily: Ubuntu security + regular updates, plus the third-party repos this playbook adds (Chrome, GitHub CLI, Atlassian CLI, OpenTofu, Rex, Tailscale, Ansible PPA). Reboots automatically only when an update requires it, at 04:00 local time (`auto_updates.reboot_time`), even with users logged in. Unused kernels and dependencies are cleaned up. |
+| **unattended-upgrades** | Automatic apt updates | Daily: Ubuntu security + regular updates, plus the third-party repos this playbook adds (Chrome, Docker, GitHub CLI, Atlassian CLI, OpenTofu, Rex, Tailscale, Ansible PPA). Reboots automatically only when an update requires it, at 04:00 local time (`auto_updates.reboot_time`), even with users logged in. Unused kernels and dependencies are cleaned up. |
 
 ## Lid close on headless laptops (Linux only)
 

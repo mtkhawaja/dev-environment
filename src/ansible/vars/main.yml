@@ -376,6 +376,42 @@ browser_testing:
     - fonts-noto-color-emoji
     - xvfb            # only for tests that must run headed: xvfb-run <cmd>
 
+# Docker Engine (Linux ONLY by design; on macOS, Docker Desktop is installed by
+# hand). Docker's apt repo, as Ubuntu's own docker.io lags and conflicts with it.
+docker:
+  apt_repo_uri: "https://download.docker.com/linux/ubuntu"
+  apt_repo_key_url: "https://download.docker.com/linux/ubuntu/gpg"
+  apt_packages:
+    - docker-ce
+    - docker-ce-cli
+    - containerd.io
+    - docker-buildx-plugin
+    - docker-compose-plugin
+  apt_conflicting_packages:
+    - docker.io
+    - docker-compose
+    - docker-compose-v2
+    - docker-doc
+    - docker-buildx
+    - podman-docker
+    - containerd
+    - runc
+  legacy_apt_files:
+    - /etc/apt/sources.list.d/docker.list
+    - /etc/apt/keyrings/docker.gpg
+  daemon_config_file: /etc/docker/daemon.json
+  # `local` rotates and compresses container logs; the default (json-file) grows
+  # without limit.
+  daemon_config:
+    log-driver: local
+
+# True in a WSL distro where Docker Desktop's integration provides `docker` (a
+# symlink into /mnt/wsl), so no engine is needed. Controller == target here.
+docker_from_desktop: "{{ ('/usr/bin/docker' | realpath).startswith('/mnt/wsl/') }}"
+
+# True when Docker is installed as a snap (offered by Ubuntu Server's installer).
+docker_snap_installed: "{{ '/snap/docker' is directory }}"
+
 # SSH. Regular install (Linux): the client only — minimal images ship without
 # one. The server is opt-in via the standalone ssh-server.yaml playbook, which
 # installs it already hardened (key-only, no root). macOS: nothing — the client
@@ -420,6 +456,7 @@ auto_updates:
     - "origin=LP-PPA-ansible-ansible"   # Ansible PPA (setup.sh)
     - "site=dl.google.com"              # Google Chrome (browser-testing)
     - "site=cli.github.com"             # GitHub CLI
+    - "site=download.docker.com"        # Docker Engine
     - "site=acli.atlassian.com"         # Atlassian CLI
     - "site=packages.opentofu.org"      # OpenTofu
     - "site=pkgs.superlogical.com"      # Rex

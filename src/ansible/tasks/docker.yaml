@@ -1,0 +1,165 @@
+---
+# Docker Engine + Buildx + Compose (Linux only, desktop and headless).
+#   Debian -> Docker's official apt repo (deb822 .sources), set up per
+#             https://docs.docker.com/engine/install/linux-postinstall/
+#   WSL    -> skipped when Docker Desktop's WSL integration provides `docker`
+#   macOS  -> not managed (install Docker Desktop yourself)
+
+# The snap runs its own daemon on the same socket. Removing it deletes its images
+# and volumes, so that is left to the user.
+- name: "Stop if Docker is installed as a snap (Debian)"
+  ansible.builtin.assert:
+    that: not (docker_snap_installed | bool)
+    fail_msg: >-
+      Docker is installed as a snap, which conflicts with Docker Engine. Back up any data you need from it,
+      run `sudo snap remove docker`, then re-run (or use `--skip-tags docker`).
+  when:
+    - ansible_facts.os_family == "Debian"
+    - not (docker_from_desktop | bool)
+  tags:
+    - initial-setup
+    - docker
+
+# Docker's older instructions used docker.list + docker.gpg. Next to docker.sources,
+# apt fails with "Conflicting values set for option Signed-By".
+- name: "Remove the legacy Docker apt repository (Debian)"
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop: "{{ docker.legacy_apt_files }}"
+  when:
+    - ansible_facts.os_family == "Debian"
+    - not (docker_from_desktop | bool)
+  tags:
+    - initial-setup
+    - docker
+
+- name: "Add Docker apt repository (Debian)"
+  become: true
+  ansible.builtin.deb822_repository:
+    name: docker
+    types: deb
+    uris: "{{ docker.apt_repo_uri }}"
+    suites: "{{ ansible_facts.distribution_release }}"
+    components: stable
+    architectures: "{{ deb_arch }}"
+    signed_by: "{{ docker.apt_repo_key_url }}"
+  when:
+    - ansible_facts.os_family == "Debian"
+    - not (docker_from_desktop | bool)
+  tags:
+    - initial-setup
+    - docker
+  retries: 3
+  delay: 30
+
+- name: "Create the Docker config directory (Debian)"
+  become: true
+  ansible.builtin.file:
+    path: "{{ docker.daemon_config_file | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  when:
+    - ansible_facts.os_family == "Debian"
+    - not (docker_from_desktop | bool)
+  tags:
+    - initial-setup
+    - docker
+
+# Written before the install so the daemon's first start uses it. An existing file
+# is left alone. If Docker was already running, this applies from its next restart
+# (not forced here: that would stop running containers).
+- name: "Configure the Docker daemon (Debian)"
+  become: true
+  ansible.builtin.copy:
+    dest: "{{ docker.daemon_config_file }}"
+    content: "{{ docker.daemon_config | to_nice_json }}\n"
+    owner: root
+    group: root
+    mode: '0644'
+    force: false
+  when:
+    - ansible_facts.os_family == "Debian"
+    - not (docker_from_desktop | bool)
+  tags:
+    - initial-setup
+    - docker
+
+# Separate from the install, so an unreachable repo fails here, before the
+# working distro packages are removed.
+- name: "Refresh the apt cache for Docker (Debian)"
+  become: true
+  ansible.builtin.apt:
+    update_cache: true
+  changed_when: false
+  when:
+    - ansible_facts.os_family == "Debian"
+    - not (docker_from_desktop | bool)
+  tags:
+    - initial-setup
+    - docker
+  retries: 3
+  delay: 30
+
+# Ubuntu's own packages conflict with Docker's. Images, containers and volumes in
+# /var/lib/docker are kept.
+- name: "Remove conflicting distro Docker packages (Debian)"
+  become: true
+  ansible.builtin.apt:
+    name: "{{ docker.apt_conflicting_packages }}"
+    state: absent
+  when:
+    - ansible_facts.os_family == "Debian"
+    - not (docker_from_desktop | bool)
+  tags:
+    - initial-setup
+    - docker
+
+- name: "Install Docker Engine (Debian)"
+  become: true
+  ansible.builtin.apt:
+    name: "{{ docker.apt_packages }}"
+    state: present
+  when:
+    - ansible_facts.os_family == "Debian"
+    - not (docker_from_desktop | bool)
+  tags:
+    - initial-setup
+    - docker
+  retries: 3
+  delay: 30
+
+- name: "Enable and start Docker (Debian)"
+  become: true
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop:
+    - containerd.service
+    - docker.service
+  when:
+    - ansible_facts.os_family == "Debian"
+    - not (docker_from_desktop | bool)
+    - systemd_running | bool
+  tags:
+    - initial-setup
+    - docker
+
+# The docker-ce package creates the group. Membership is root-equivalent
+# and takes effect at the next login.
+- name: "Add the user to the docker group (Debian)"
+  become: true
+  ansible.builtin.user:
+    name: "{{ ansible_facts.user_id }}"
+    groups: docker
+    append: true
+  when:
+    - ansible_facts.os_family == "Debian"
+    - not (docker_from_desktop | bool)
+  tags:
+    - initial-setup
+    - docker

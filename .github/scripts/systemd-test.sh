@@ -15,9 +15,10 @@ STOPSIGNAL SIGRTMIN+3
 ENTRYPOINT ["/sbin/init"]
 EOF
 
+# Volumes for the nested Docker's storage: overlayfs can't stack on overlayfs.
 cid=$(docker run -d --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
-  --tmpfs /run --tmpfs /run/lock -v "$PWD":/repo:ro dev-env:systemd)
-trap 'docker container rm -f "$cid" >/dev/null' EXIT
+  --tmpfs /run --tmpfs /run/lock -v /var/lib/docker -v /var/lib/containerd -v "$PWD":/repo:ro dev-env:systemd)
+trap 'docker container rm -fv "$cid" >/dev/null' EXIT
 for _ in $(seq 1 30); do docker exec "$cid" test -d /run/systemd/system && break; sleep 2; done
 
 # Run as the unprivileged user, in /repo, with the test sudo password on file.
@@ -55,6 +56,13 @@ run 'set -e
   case "$out" in *"Permission denied (publickey)."*) echo "ok: only public-key auth offered";; *) echo "FAIL: $out"; exit 1;; esac
   [ "$(systemctl is-active tailscaled)" = active ]          && echo "ok: tailscaled active"
   [ "$(systemctl is-enabled apt-daily-upgrade.timer)" = enabled ] && echo "ok: apt-daily-upgrade.timer enabled"
+  # Each check exits on failure: set -e ignores a failing test before &&.
+  [ "$(systemctl is-enabled docker containerd | sort -u)" = enabled ] || { echo "FAIL: docker/containerd not enabled"; exit 1; }
+  [ "$(docker info -f "{{.LoggingDriver}}")" = local ] || { echo "FAIL: docker without sudo, or its log driver"; exit 1; }
+  docker run --rm hello-world | grep "Hello from Docker" || { echo "FAIL: docker run"; exit 1; }
+  docker buildx version
+  docker compose version
+  echo "ok: docker enabled on boot, runs containers without sudo, rotates logs"
   lid=$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandleLidSwitch)
   [ "$lid" = "s \"ignore\"" ] && echo "ok: logind ignores the lid switch"'
 echo "::endgroup::"

@@ -33,6 +33,7 @@ so installers can prompt for your password. Logs go to `~/.ansible-dev-env-boots
 | GUI apps (Ghostty, VLC, JetBrains Toolbox; AeroSpace and bloom on macOS; Bitwarden snap on Linux) | ✅ | ✅ | — |
 | Desktop-only packages (`fonts-powerline`) | n/a | ✅ | — |
 | Headless browser testing (Google Chrome, fonts, `xvfb`) | — (not managed) | ✅ | ✅ |
+| Docker Engine, Buildx, Compose (sudo-free via the `docker` group) | — (install Docker Desktop yourself) | ✅ | ✅ |
 | Automatic updates + reboots when needed (04:00) | — (not managed) | ✅ | ✅ |
 | Closing a laptop lid doesn't suspend / power off | — | — (Ubuntu default) | ✅ |
 | OpenSSH client | built in | ✅ | ✅ |
